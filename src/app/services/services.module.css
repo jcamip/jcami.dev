@@ -230,6 +230,7 @@
    eyebrows above, on both the text and the dot (rather than the global
    accent color), so the whole label reads as one solid red mark. */
 .list {
+  overflow-x: clip;
   background: var(--color-neutral-0);
 }
 
@@ -253,25 +254,38 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--space-4);
+  --color-reveal-start: #ff0000;
   max-width: 30rem;
   padding-top: var(--space-2);
-  opacity: 0;
-  transform: translateY(24px);
 }
 
-.offerIntroVisible {
-  animation: offerIntroFadeIn 1.2s var(--ease-out) forwards;
+.revealWord {
+  display: inline-block;
+  white-space: nowrap;
 }
 
-@keyframes offerIntroFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.revealChar {
+  --reveal-tint: clamp(0, var(--reveal, 0) * 3, 1);
+  --reveal-deepen: clamp(0, (var(--reveal, 0) - 0.33) * 3, 1);
+  --reveal-settle: clamp(0, (var(--reveal, 0) - 0.66) * 3, 1);
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-reveal-start), var(--color-brand) calc(var(--reveal-deepen) * 100%)),
+    var(--color-neutral-900) calc(var(--reveal-settle) * 100%)
+  );
+  opacity: var(--reveal-tint);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .offerIntro h2 {
@@ -282,8 +296,8 @@
 }
 
 .offerIntro p {
-  color: var(--color-neutral-700);
-  font-size: var(--text-body-lg);
+  color: var(--color-neutral-900);
+  font-size: var(--text-body);
   line-height: 1.7;
 }
 
@@ -302,36 +316,9 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-neutral-200);
   background: var(--color-neutral-0);
-  opacity: 0;
-  transform: translateY(18px);
+  translate: var(--card-shift, 0) 0;
   transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.28s var(--ease-out), background-color 0.28s var(--ease-out);
-}
-
-.serviceItem.visible {
-  animation: serviceCardFadeIn 0.9s var(--ease-out) forwards;
-}
-
-.serviceItem.visible:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.serviceItem.visible:nth-child(3) {
-  animation-delay: 0.24s;
-}
-
-.serviceItem.visible:nth-child(4) {
-  animation-delay: 0.56s;
-}
-
-@keyframes serviceCardFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  will-change: translate;
 }
 
 .serviceItemHeader {
