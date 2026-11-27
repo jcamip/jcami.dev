@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import styles from "./services.module.css";
 
 const SERVICES = [
@@ -61,55 +61,129 @@ const SERVICES = [
     },
 ];
 
+const INTRO_TITLE = "Services";
+const INTRO_TEXT =
+    "I bring design, technology, and strategy together to create exceptional digital experiences. From brand identity and digital design to web development and e-commerce, my approach is rooted in simplicity, functionality, and attention to detail. Whether it’s a focused project or a complete digital solution, I adapt to your needs and build with purpose, quality, and long-term sustainability in mind.";
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+function RevealText({ text }: { text: string }) {
+    return (
+        <>
+            <span className={styles.srOnly}>{text}</span>
+            <span aria-hidden="true">
+                {text.split(" ").map((word, wordIndex) => (
+                    <Fragment key={wordIndex}>
+                        {wordIndex > 0 && " "}
+                        <span className={styles.revealWord}>
+                            {Array.from(word).map((char, charIndex) => (
+                                <span key={charIndex} className={styles.revealChar} data-reveal-char>
+                                    {char}
+                                </span>
+                            ))}
+                        </span>
+                    </Fragment>
+                ))}
+            </span>
+        </>
+    );
+}
+
 export default function ServicesOffer() {
     const [activeIndex, setActiveIndex] = useState(0);
-    const [isVisible, setIsVisible] = useState(false);
-    const sectionRef = useRef<HTMLElement | null>(null);
+    const introRef = useRef<HTMLDivElement | null>(null);
+    const itemsRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        const node = sectionRef.current;
-        if (!node) return;
+        const intro = introRef.current;
+        const items = itemsRef.current;
+        if (!intro || !items) return;
 
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (!entry.isIntersecting) {
-                    setIsVisible(false);
-                    return;
-                }
+        const chars = Array.from(intro.querySelectorAll<HTMLElement>("[data-reveal-char]"));
+        const cards = Array.from(items.children) as HTMLElement[];
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const smoothing = 0.1;
+        let frame = 0;
+        let textCurrent = -1;
+        let cardsCurrent: number[] = [];
 
-                if (window.scrollY > 0) {
-                    setIsVisible(false);
-                    requestAnimationFrame(() => setIsVisible(true));
-                }
-            },
-            { threshold: 0.2 }
-        );
+        const ease = (from: number, to: number, snap: boolean) => {
+            if (snap || Math.abs(to - from) < 0.001) return to;
+            return from + (to - from) * smoothing;
+        };
 
-        observer.observe(node);
+        const update = () => {
+            frame = 0;
+            const viewport = window.innerHeight;
+            const snap = reducedMotion.matches || textCurrent < 0;
 
-        return () => observer.disconnect();
+            const isSticky = getComputedStyle(intro).position === "sticky";
+            const startLine = viewport * (isSticky ? 0.35 : 0.85);
+            const distance = viewport * (isSticky ? 1.3 : 0.9);
+            const introStart = intro.parentElement?.getBoundingClientRect().top ?? 0;
+            const textTarget = reducedMotion.matches ? 1 : clamp((startLine - introStart) / distance);
+            const cardsTarget = cards.map((card) =>
+                reducedMotion.matches ? 1 : clamp((viewport - card.getBoundingClientRect().top) / (viewport * 0.7))
+            );
+
+            textCurrent = ease(textCurrent, textTarget, snap);
+            cardsCurrent = cardsTarget.map((target, index) => ease(cardsCurrent[index] ?? target, target, snap));
+
+            const spread = 40;
+            const position = textCurrent * (chars.length + spread);
+            chars.forEach((char, index) => {
+                char.style.setProperty("--reveal", clamp((position - index) / spread).toFixed(3));
+            });
+
+            cards.forEach((card, index) => {
+                const eased = 1 - Math.pow(1 - cardsCurrent[index], 3);
+                card.style.setProperty("--card-shift", `${((1 - eased) * 40).toFixed(2)}%`);
+            });
+
+            const settled =
+                textCurrent === textTarget && cardsCurrent.every((value, index) => value === cardsTarget[index]);
+            if (!settled) frame = requestAnimationFrame(update);
+        };
+
+        const requestUpdate = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        update();
+        window.addEventListener("scroll", requestUpdate, { passive: true });
+        window.addEventListener("resize", requestUpdate);
+        reducedMotion.addEventListener("change", requestUpdate);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", requestUpdate);
+            window.removeEventListener("resize", requestUpdate);
+            reducedMotion.removeEventListener("change", requestUpdate);
+        };
     }, []);
 
     return (
-        <section ref={sectionRef} id="offer" className={`section ${styles.list}`}>
+        <section id="offer" className={`section ${styles.list}`}>
             <div className="container">
                 <div className={styles.offerLayout}>
-                    <div className={`${styles.offerIntro} ${isVisible ? styles.offerIntroVisible : ""}`.trim()}>
+                    <div ref={introRef} className={styles.offerIntro}>
                         <span className="eyebrow">What I Offer</span>
-                        <h2>Services</h2>
+                        <h2>
+                            <RevealText text={INTRO_TITLE} />
+                        </h2>
                         <p>
-                            Choose a focused service or combine them into a seamless, end-to-end engagement tailored to your goals and the support you need.
+                            <RevealText text={INTRO_TEXT} />
                         </p>
                     </div>
 
-                    <div className={styles.serviceItems}>
+                    <div ref={itemsRef} className={styles.serviceItems}>
                         {SERVICES.map((service, index) => {
                             const isActive = activeIndex === index;
 
                             return (
                                 <article
                                     key={service.title}
-                                    className={`${styles.serviceItem} ${isActive ? styles.active : ""} ${isVisible ? styles.visible : ""}`.trim()}
+                                    className={`${styles.serviceItem} ${isActive ? styles.active : ""}`.trim()}
                                     tabIndex={0}
                                     onClick={() => setActiveIndex(index)}
                                     onKeyDown={(event) => {
