@@ -102,6 +102,21 @@
   border-bottom-style: solid;
 }
 
+.businessNote[data-reveal="pending"] .intro,
+.businessNote[data-reveal="pending"] .details {
+  opacity: 0;
+  transform: translateY(var(--space-6));
+}
+
+.businessNote[data-reveal="visible"] .intro,
+.businessNote[data-reveal="visible"] .details {
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+}
+
+.businessNote[data-reveal="visible"] .details {
+  transition-delay: 0.2s;
+}
+
 @media (min-width: 1024px) {
   .businessNote {
     padding-block: var(--space-16);
