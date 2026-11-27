@@ -422,23 +422,6 @@
   font-size: var(--text-h4);
 }
 
-.serviceItemBody > p {
-  color: var(--color-neutral-500);
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateY(10px);
-  transition: max-height 0.45s var(--ease-out), opacity 0.25s ease, transform 0.45s var(--ease-out);
-}
-
-.serviceItem.active .serviceItemBody > p,
-.serviceItem:hover .serviceItemBody > p,
-.serviceItem:focus-visible .serviceItemBody > p {
-  max-height: 220px;
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .serviceItem.active .deliverables,
 .deliverables {
   display: flex;

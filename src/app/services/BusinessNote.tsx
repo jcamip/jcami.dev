@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./BusinessNote.module.css";
+import BusinessNoteReveal from "./BusinessNoteReveal";
 
 const PALCANA_URL = "https://palcana.com";
 
@@ -54,7 +55,7 @@ const FACTS: { title: string; detail: string; icon: ReactNode }[] = [
 
 export default function BusinessNote() {
     return (
-        <section className={styles.businessNote} aria-labelledby="business-note-title">
+        <BusinessNoteReveal className={styles.businessNote} labelledBy="business-note-title">
             <div className={`container ${styles.layout}`}>
                 <div className={styles.intro}>
                     <h2 id="business-note-title" className={styles.title}>
@@ -95,6 +96,6 @@ export default function BusinessNote() {
                     </p>
                 </div>
             </div>
-        </section>
+        </BusinessNoteReveal>
     );
 }
