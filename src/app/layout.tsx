@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Manrope, Noto_Sans_Tagalog, Cormorant_Garamond } from "next/font/google";
+import { Space_Grotesk, Noto_Sans_Tagalog, Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/Header";
 import JsonLd from "@/components/JsonLd";
 import RouteScrollReset from "@/components/RouteScrollReset";
@@ -16,10 +17,14 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const manrope = Manrope({
+// Self-hosted rather than loaded through next/font/google: Google Fonts
+// sometimes serves Manrope from /l/font?kit=…&skey=… URLs, and Turbopack
+// (Next 16.3.1) cannot parse the "&" in them, which fails the build. This is
+// the latin subset of the variable font, covering weights 400–800.
+const manrope = localFont({
+  src: "./fonts/manrope-latin-variable.woff2",
   variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
   display: "swap",
 });
 
