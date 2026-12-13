@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import { getCalApi } from "@calcom/embed-react";
 import { usePathname } from "next/navigation";
 import Button from "@/components/Button";
+import RevealText from "@/components/RevealText";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useScrollReveal } from "@/lib/useScrollReveal";
 import styles from "./ClosingCta.module.css";
 
 const CAL_NAMESPACE = "intro";
@@ -15,16 +17,17 @@ const CAL_CONFIG = JSON.stringify({
   theme: "light",
 });
 
-// Final screen of the home page's scroll-snap sequence (see .closing in
-// ClosingCta.module.css) — sits directly after the last project in
-// Projects.tsx and reiterates the hero's own "book a call" CTA now that the
-// visitor has scrolled through the work. Below the CTA, a compact meta bar
+// Final screen of the home page (see .closing in ClosingCta.module.css) —
+// sits directly after the Project Wall and reiterates the hero's own "book a
+// call" CTA now that the visitor has scrolled through the work. The heading
+// and lead paragraph use the scroll-driven character reveal. Below the CTA, a compact meta bar
 // stands in for the site Footer (which deliberately doesn't render on the
 // home page — see the pathname check in Footer.tsx) with just location,
 // email, and copyright.
 export default function ClosingCta() {
   const pathname = usePathname();
   const year = new Date().getFullYear();
+  const revealRef = useScrollReveal<HTMLDivElement>({ trigger: "view" });
 
   useEffect(() => {
     void (async () => {
@@ -52,12 +55,13 @@ export default function ClosingCta() {
 
   return (
     <section className={styles.closing} aria-label="Get in touch">
-      <div className={`container ${styles.content}`}>
+      <div ref={revealRef} className={`container ${styles.content}`}>
         <span className={styles.kicker}>Let&rsquo;s Talk</span>
-        <h2>Have a project in mind? Let&rsquo;s set up a meeting.</h2>
+        <h2>
+          <RevealText text="Have a project in mind? Let’s set up a meeting." />
+        </h2>
         <p>
-          Book a free 30-minute call and let&rsquo;s talk through your goals, timeline, and how I
-          can help. I work remotely, with clients everywhere.
+          <RevealText text="Book a free 30-minute call and let’s talk through your goals, timeline, and how I can help. I work remotely, with clients everywhere." />
         </p>
         <Button
           type="button"

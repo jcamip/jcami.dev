@@ -77,55 +77,50 @@
   opacity: 0;
 }
 
-@keyframes nameUnifiedDescend {
+/* Fades in at the center, already in place, at the small starting scale. */
+@keyframes nameUnifiedAppear {
   0% {
     opacity: 0;
-    transform: translateY(-40vh) scale(0.3);
-  }
-  15% {
-    opacity: 1;
-    transform: translateY(-37vh) scale(0.3);
+    transform: scale(0.3);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(0.3);
+    transform: scale(0.3);
   }
 }
 
-/* Picks up exactly where the descend keyframes above leave off
-   (translateY(0) scale(0.3)) — position now held fixed, only scale moves,
-   so growth reads as happening in place once centered rather than mid-
-   flight. The chromatic-aberration glitch copies (::before/::after,
-   further down) burst for the same duration this plays. */
+/* Picks up where nameUnifiedAppear leaves off and grows in place. The
+   chromatic-aberration glitch copies (::before/::after, further down)
+   burst for the same duration this plays. */
 @keyframes nameUnifiedGrowBurst {
   0% {
-    transform: translateY(0) scale(0.3);
+    transform: scale(0.3);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .nameUnified {
     transform-origin: center center;
-    transform: translateY(-40vh) scale(0.3);
+    transform: scale(0.3);
   }
 
-  .hero[data-phase="descend"] .nameUnified {
-    animation: nameUnifiedDescend 550ms var(--ease-out) forwards;
+  .hero[data-phase="appear"] .nameUnified {
+    animation: nameUnifiedAppear 350ms var(--ease-out) forwards;
   }
 
   .hero[data-phase="grow"] .nameUnified {
     opacity: 1;
-    transform: translateY(0) scale(0.3);
+    transform: scale(0.3);
     animation: nameUnifiedGrowBurst 420ms var(--ease-out) forwards;
   }
 
   .hero[data-phase="split"] .nameUnified,
   .hero[data-phase="revealed"] .nameUnified {
     opacity: 0;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
     transition: opacity 450ms var(--ease-out);
   }
 }
@@ -265,55 +260,19 @@
 }
 
 
-.markTrigger {
+.markWrap {
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: 4;
   transform: translate(-50%, -50%);
   padding: var(--space-2);
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.markTrigger:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
 }
 
 .mark {
   display: block;
   width: 34px;
   height: auto;
-}
-
-.castHint {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  font-family: var(--font-display);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  color: var(--color-brand);
-  opacity: 0;
-  transform: translate(-50%, var(--space-1));
-  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
-  pointer-events: none;
-}
-
-.markTrigger:focus-visible .castHint {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-@media (hover: hover) {
-  .markTrigger:hover .castHint {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
 }
 
 .description {
@@ -342,10 +301,6 @@
   .hero[data-phase="revealed"] .mark,
   .hero[data-phase="revealed"] .description {
     clip-path: inset(0 0 0 0);
-  }
-
-  .hero:not([data-phase="revealed"]) .markTrigger {
-    pointer-events: none;
   }
 }
 

@@ -20,10 +20,12 @@
 }
 
 .title {
+  --reveal-end: var(--color-secondary);
   color: var(--color-secondary);
 }
 
 .description {
+  --reveal-end: var(--color-neutral-500);
   font-size: var(--text-body-lg);
   color: var(--color-neutral-500);
 }

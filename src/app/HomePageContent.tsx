@@ -5,7 +5,7 @@ import { getCalApi } from "@calcom/embed-react";
 import BackToTopButton from "@/components/BackToTopButton";
 import Button from "@/components/Button";
 import PartnersCarousel from "@/components/PartnersCarousel";
-import Projects from "@/components/Projects";
+import ProjectWall from "@/components/ProjectWall";
 import ScrollToTop from "@/components/ScrollToTop";
 import TypingHeading from "@/components/TypingHeading";
 import styles from "./page.module.css";
@@ -96,7 +96,7 @@ export default function HomePageContent() {
         </div>
       </section>
 
-      {/* <Projects /> */}
+      <ProjectWall />
       <BackToTopButton />
     </>
   );

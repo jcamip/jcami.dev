@@ -3,6 +3,7 @@ import Image from "next/image";
 import BackToTopButton from "@/components/BackToTopButton";
 import ContactForm from "@/components/ContactForm";
 import CreativePool from "@/components/CreativePool";
+import ScrollRevealText from "@/components/ScrollRevealText";
 import { getPublicRoute } from "@/config/site";
 import { createPageMetadata } from "@/lib/seo";
 import styles from "./connect.module.css";
@@ -26,9 +27,11 @@ export default function ConnectPage() {
 
         <div className={styles.formCol}>
           <div className={styles.formContent}>
-            <h1 className={styles.headline}>
-              Bring me the idea you can’t stop thinking about. I’ll give it everything I’ve got.
-            </h1>
+            <ScrollRevealText
+              as="h1"
+              className={styles.headline}
+              text="Bring me the idea you can’t stop thinking about. I’ll give it everything I’ve got."
+            />
 
             <ContactForm />
           </div>

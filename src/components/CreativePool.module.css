@@ -104,21 +104,15 @@
 }
 
 /* Scroll-triggered entrance (see the IntersectionObserver in
-   CreativePool.tsx) — the section's copy rises up and fades in the first
-   time it comes into view. The button is delayed slightly behind the
-   heading so the text reads as one sequence instead of popping in at once. */
-.heading,
+   CreativePool.tsx) — the form's button and status messages rise up and
+   fade in the first time the section comes into view, slightly behind the
+   heading's own character reveal so the section reads as one sequence. */
 .submit,
 .success,
 .error {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
-}
-
-.pool[data-visible] .heading {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .pool[data-visible] .submit,

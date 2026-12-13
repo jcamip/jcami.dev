@@ -1,7 +1,6 @@
-/* ClosingCta — white full-viewport closing screen, directly after the last
-   project (Projects.module.css .project — same scroll-snap/header-clearance
-   recipe as that section, so this reads as one more screen in the same
-   sequence rather than a visually distinct chapter).
+/* ClosingCta — white full-viewport closing screen, directly after the
+   Project Wall (ProjectWall.module.css) — snaps like the hero above it and
+   clears the fixed header the same way.
    Staying on the light neutral-0 background is deliberate, not just
    decorative: the fixed header only knows this section is light because
    it *isn't* marked [data-header-dark] (see Header.tsx's overLightSection
@@ -34,15 +33,16 @@
 }
 
 .content p {
+  --reveal-end: var(--color-neutral-500);
   max-width: 48ch;
   color: var(--color-neutral-500);
   font-size: var(--text-body-lg);
 }
 
-/* Same small-caps label recipe as Projects.module.css's .year — brand red
+/* Same small-caps label recipe as ProjectWall.module.css's .visit — brand red
    rather than the generic global .eyebrow utility (indigo text, accent dot)
    so this ties back to the red that already carries the home page's theme
-   through the hero and the project titles/years, instead of introducing
+   through the hero and the Project Wall's links, instead of introducing
    an unrelated accent color this late in the page. */
 .kicker {
   font-family: var(--font-body);

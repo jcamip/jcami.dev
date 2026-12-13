@@ -20,6 +20,41 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Project Wall media
+
+The "Selected Projects" wall on the home page ([src/components/ProjectWall.tsx](src/components/ProjectWall.tsx)) renders every entry in [src/data/projects.ts](src/data/projects.ts), in array order.
+
+### Adding a project
+
+1. Create `public/projects/<id>/` with:
+   - `cover.webp`: 1920×1200 screenshot (1.6:1, the wall's media ratio)
+   - `preview.mp4`: 1280×800 H.264, 30fps, no audio, 6–12s, `+faststart`
+   - `preview.webm` (optional): the same clip as VP9, used first when the browser supports it
+2. Add an entry to `PROJECTS` with `id`, `title`, `category`, `description`, `websiteUrl`, `coverImage`, `previewVideo`, `webmSource` and `imageAlt`. Optional fields:
+   - `mobileCoverImage` / `mobilePreviewVideo`: a different crop below 768px
+   - `layoutVariant: "wide"`: the card spans the full grid row
+
+No component changes are needed. The home page JSON-LD and `/llms.txt` pick the entry up automatically.
+
+### Capturing media
+
+- **Viewport.** Capture the live site at a 1440×900 browser viewport, which is already 1.6:1, so nothing gets cropped.
+- **Cover.** Take a 2× screenshot (2880×1800) once the intro animations have finished, then downscale it to 1920×1200 WebP at quality ≈82.
+- **Make the cover match the video.** The cover should match the video's first frame: on hover the cover cuts to the video, and on leave it fades back over the rewound first frame.
+- **Recording.** Start at the top, hold about 1s, ease-scroll down through the best sections over about 5s, hold, then ease back to the top and hold. The last frame then matches the first, so the loop is seamless.
+- **Encode:**
+
+  ```bash
+  ffmpeg -i capture.mov -vf "fps=30,scale=1280:800:flags=lanczos,format=yuv420p" -an \
+    -c:v libx264 -preset slow -crf 26 -movflags +faststart preview.mp4
+  ffmpeg -i capture.mov -vf "fps=30,scale=1280:800:flags=lanczos,format=yuv420p" -an \
+    -c:v libvpx-vp9 -crf 38 -b:v 0 -row-mt 1 preview.webm
+  ```
+
+### Playback behavior
+
+Previews play on mouse hover or keyboard focus, and only on devices with a fine pointer that can hover. Touch devices and `prefers-reduced-motion` users see the static cover and never download video. Previews stay unarmed until a card is within 600px of the viewport. After that, only video metadata is fetched until hover.
+
 ## Contact form
 
 The contact form ([src/components/ContactForm.tsx](src/components/ContactForm.tsx)) submits to

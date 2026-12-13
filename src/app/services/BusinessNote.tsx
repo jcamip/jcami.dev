@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import RevealGroup from "@/components/RevealGroup";
+import RevealText from "@/components/RevealText";
 import styles from "./BusinessNote.module.css";
 import BusinessNoteReveal from "./BusinessNoteReveal";
 
@@ -57,16 +59,14 @@ export default function BusinessNote() {
     return (
         <BusinessNoteReveal className={styles.businessNote} labelledBy="business-note-title">
             <div className={`container ${styles.layout}`}>
-                <div className={styles.intro}>
+                <RevealGroup className={styles.intro} trigger="view">
                     <h2 id="business-note-title" className={styles.title}>
-                        A creative partnership, backed by a registered business.
+                        <RevealText text="A creative partnership, backed by a registered business." />
                     </h2>
                     <p className={styles.text}>
-                        I work directly with clients from discovery to delivery, bringing together strategy, design, and
-                        technical execution. Software development engagements are offered through PALCANA, a
-                        UAE-registered business, providing a professional framework for project agreements and invoicing.
+                        <RevealText text="I work directly with clients from discovery to delivery, bringing together strategy, design, and technical execution. Software development engagements are offered through PALCANA, a UAE-registered business, providing a professional framework for project agreements and invoicing." />
                     </p>
-                </div>
+                </RevealGroup>
 
                 <div className={styles.details}>
                     <ul className={styles.facts}>

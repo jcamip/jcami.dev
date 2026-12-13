@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 export function GET() {
   const projects = PROJECTS.map(
     (project) =>
-      `- [${project.title}](${absoluteUrl(`/#project-${project.slug}`)}): ${project.description}`
+      `- [${project.title}](${absoluteUrl(`/#project-${project.id}`)}) — ${project.category}: ${project.description}`
   ).join("\n");
 
   const content = `# ${siteConfig.name}

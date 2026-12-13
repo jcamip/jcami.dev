@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import RevealText, { getRevealChars, setRevealProgress } from "@/components/RevealText";
 import styles from "./services.module.css";
 
 const SERVICES = [
@@ -67,28 +68,6 @@ const INTRO_TEXT =
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-function RevealText({ text }: { text: string }) {
-    return (
-        <>
-            <span className={styles.srOnly}>{text}</span>
-            <span aria-hidden="true">
-                {text.split(" ").map((word, wordIndex) => (
-                    <Fragment key={wordIndex}>
-                        {wordIndex > 0 && " "}
-                        <span className={styles.revealWord}>
-                            {Array.from(word).map((char, charIndex) => (
-                                <span key={charIndex} className={styles.revealChar} data-reveal-char>
-                                    {char}
-                                </span>
-                            ))}
-                        </span>
-                    </Fragment>
-                ))}
-            </span>
-        </>
-    );
-}
-
 export default function ServicesOffer() {
     const [activeIndex, setActiveIndex] = useState(0);
     const introRef = useRef<HTMLDivElement | null>(null);
@@ -99,7 +78,7 @@ export default function ServicesOffer() {
         const items = itemsRef.current;
         if (!intro || !items) return;
 
-        const chars = Array.from(intro.querySelectorAll<HTMLElement>("[data-reveal-char]"));
+        const chars = getRevealChars(intro);
         const cards = Array.from(items.children) as HTMLElement[];
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         const smoothing = 0.1;
@@ -129,11 +108,7 @@ export default function ServicesOffer() {
             textCurrent = ease(textCurrent, textTarget, snap);
             cardsCurrent = cardsTarget.map((target, index) => ease(cardsCurrent[index] ?? target, target, snap));
 
-            const spread = 40;
-            const position = textCurrent * (chars.length + spread);
-            chars.forEach((char, index) => {
-                char.style.setProperty("--reveal", clamp((position - index) / spread).toFixed(3));
-            });
+            setRevealProgress(chars, textCurrent);
 
             cards.forEach((card, index) => {
                 const eased = 1 - Math.pow(1 - cardsCurrent[index], 3);

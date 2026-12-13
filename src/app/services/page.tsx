@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import BackToTopButton from "@/components/BackToTopButton";
 import PageCta from "@/components/PageCta";
+import RevealGroup from "@/components/RevealGroup";
+import RevealText from "@/components/RevealText";
 import SkillsShowcase from "@/components/SkillsShowcase";
 import { getPublicRoute } from "@/config/site";
 import { createPageMetadata } from "@/lib/seo";
@@ -84,14 +86,17 @@ export default function ServicesPage() {
       <section className={styles.hero}>
         <ServicesHeroVideo />
         <div className={styles.heroOverlay} aria-hidden="true" />
-        <div className={`container ${styles.heroInner}`}>
+        <RevealGroup className={`container ${styles.heroInner}`}>
           <span className="eyebrow">Services</span>
-          {/* <h1>Full-scope support, from strategy to launch.</h1> */}
-          <h1>Vision, design, and technology in flow.</h1>
+          <h1>
+            <RevealText text="Vision, design, and technology in flow." />
+          </h1>
           <p className={styles.heroSubtitle}>
-            Great ideas need the right strategy, design, and execution to make an impact.<br /> Here’s where I can help.
+            <RevealText text="Great ideas need the right strategy, design, and execution to make an impact." />
+            <br />
+            <RevealText text="Here’s where I can help." />
           </p>
-        </div>
+        </RevealGroup>
 
         <a href="#offer" className={styles.heroScrollButton} aria-label="Scroll to what I offer">
           <svg width="40" height="32" viewBox="0 0 24 18" fill="none" aria-hidden="true">

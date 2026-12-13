@@ -1,0 +1,22 @@
+/* Scroll-driven character reveal (see RevealText.tsx). --reveal (0–1) is set
+   per character from JS; it fades the character in bright red, deepens it
+   to the brand red, then settles it to --reveal-end (the body color by
+   default — set it on a parent to keep muted text muted) in three equal
+   stages. */
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.char {
+  --reveal-start: #ff0000;
+  --reveal-tint: clamp(0, var(--reveal, 0) * 3, 1);
+  --reveal-deepen: clamp(0, (var(--reveal, 0) - 0.33) * 3, 1);
+  --reveal-settle: clamp(0, (var(--reveal, 0) - 0.66) * 3, 1);
+  color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--reveal-start), var(--color-brand) calc(var(--reveal-deepen) * 100%)),
+    var(--reveal-end, var(--color-neutral-900)) calc(var(--reveal-settle) * 100%)
+  );
+  opacity: var(--reveal-tint);
+}

@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 
 /**
- * The home page's hero and Projects sections are scroll-snapped like a
- * deck of full-viewport screens (see html:has([data-scroll-snap="home"])
+ * The home page's hero and closing screen are scroll-snapped full-viewport
+ * screens (see html:has([data-scroll-snap="home"])
  * in globals.css). Browsers restore the previous scroll offset on
  * refresh, which would drop the visitor back in the middle of the deck
  * instead of on the landing hero. Switching to manual scroll restoration

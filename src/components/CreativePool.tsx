@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import RevealText from "@/components/RevealText";
 import SectionHeading from "@/components/SectionHeading";
+import { useScrollReveal } from "@/lib/useScrollReveal";
 import styles from "./CreativePool.module.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -15,15 +17,16 @@ export default function CreativePool() {
   const [role, setRole] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const revealRef = useScrollReveal<HTMLDivElement>();
 
   // Submit stays disabled until both fields actually have content — belt
   // and braces alongside the inputs' own `required`, since that only blocks
   // submission on click rather than communicating it up front.
   const canSubmit = email.trim() !== "" && role.trim() !== "";
 
-  // Fades this section's copy in from below the first time it scrolls into
-  // view — a one-time entrance, so the observer disconnects itself once
-  // triggered (same pattern as the project stacks — see ProjectMedia.tsx).
+  // Fades the form in from below the first time the section scrolls into
+  // view (the heading has its own character reveal — see revealRef) — a
+  // one-time entrance, so the observer disconnects itself once triggered.
   useEffect(() => {
     const node = sectionRef.current;
     if (!node) return;
@@ -69,18 +72,14 @@ export default function CreativePool() {
       className={`section ${styles.pool}`}
       data-visible={isVisible || undefined}
     >
-      <div className={`container ${styles.inner}`}>
+      <div ref={revealRef} className={`container ${styles.inner}`}>
         <SectionHeading
           align="left"
           className={styles.heading}
           eyebrow="Open Collaboration"
-          title="I like putting good people together."
+          title={<RevealText text="I like putting good people together." />}
           description={
-            <>
-              Alongside client work, I connect with photographers, designers, developers, social media and marketing specialists, and other creatives whose work I rate — and bring them in when a project calls for it.
-              Add your email below to join the pool, and I&rsquo;ll reach out when there&rsquo;s a
-              fit.
-            </>
+            <RevealText text="Alongside client work, I connect with photographers, designers, developers, social media and marketing specialists, and other creatives whose work I rate — and bring them in when a project calls for it. Add your email below to join the pool, and I’ll reach out when there’s a fit." />
           }
         />
 

@@ -1,0 +1,200 @@
+/* Project Wall — "Selected Projects" grid below the home hero (see
+   ProjectWall.tsx). Proportions, spacing and type steps follow the Project
+   Wall on offthewall.studio (1.6:1 media, 6px corners, 24px column gutter,
+   1 → 2 → 3 columns), set in jcami.dev’s own fonts/colors. Row gaps are
+   wider than the reference (48px → 64px) so each project’s description
+   reads as closing its own card, not opening the next.
+
+   1. Custom properties */
+.wall {
+  --wall-media-ratio: 1.6;
+  --wall-heading-size: 1.9375rem;
+  --wall-intro-size: var(--text-small);
+  --wall-title-size: 1.375rem;
+  --wall-copy-size: var(--text-xsmall);
+  --wall-gutter: var(--space-4);
+  --wall-row-gap: var(--space-12);
+  --wall-columns: 1;
+  --wall-cover-fade: 0.25s;
+}
+
+/* 4. Layout */
+/* Plain section spacing at the top rather than clearing the fixed header:
+   the wall is scrolled into, not snapped, so a header-sized gap only read
+   as empty space. scroll-margin-top covers jumps straight to #projects. */
+.wall {
+  scroll-margin-top: var(--header-height);
+  padding-block: var(--space-16) var(--space-10);
+  padding-inline: var(--wall-gutter);
+  background: var(--color-neutral-100);
+  color: var(--color-neutral-900);
+}
+
+.header {
+  max-width: 26rem;
+  margin-inline: auto;
+  margin-block-end: var(--space-6);
+  text-align: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--wall-columns), minmax(0, 1fr));
+  gap: var(--wall-row-gap) var(--space-6);
+}
+
+.item {
+  min-width: 0;
+}
+
+.item[data-layout="wide"] {
+  grid-column: 1 / -1;
+}
+
+/* 5. Components */
+.heading {
+  font-size: var(--wall-heading-size);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.intro {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--wall-intro-size);
+  line-height: var(--leading-snug);
+}
+
+.card {
+  display: block;
+  color: inherit;
+}
+
+.card:focus-visible {
+  outline-offset: var(--space-2);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: var(--wall-media-ratio);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-200);
+}
+
+.video,
+.cover,
+.coverImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video,
+.coverImage {
+  object-fit: cover;
+}
+
+.cover {
+  transition: opacity var(--wall-cover-fade) linear;
+}
+
+/* Set by useHoverVideoPreview only after the video has painted a frame:
+   the cover drops instantly (no cross-fade over a still-loading video),
+   then fades back in over the rewound first frame on leave. */
+.card[data-playing] .cover {
+  opacity: 0;
+  transition: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block: var(--space-4) var(--space-3);
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--wall-title-size);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.visit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-brand);
+}
+
+.visitArrow {
+  flex-shrink: 0;
+}
+
+.category {
+  margin-block-end: var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-neutral-500);
+}
+
+.description {
+  font-family: var(--font-body);
+  font-size: var(--wall-copy-size);
+  line-height: var(--leading-snug);
+}
+
+/* 7. Responsive */
+@media (min-width: 768px) {
+  .wall {
+    --wall-heading-size: 2.125rem;
+    --wall-intro-size: var(--text-body);
+    --wall-title-size: 1.75rem;
+    --wall-copy-size: var(--text-small);
+    --wall-gutter: var(--space-6);
+    --wall-row-gap: var(--space-16);
+    --wall-columns: 2;
+  }
+
+  .header {
+    margin-block-end: var(--space-10);
+  }
+
+  .visit,
+  .category {
+    font-size: var(--text-xsmall);
+  }
+}
+
+@media (min-width: 1440px) {
+  .wall {
+    --wall-heading-size: 2.625rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .wall {
+    --wall-columns: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    transition: none;
+  }
+}

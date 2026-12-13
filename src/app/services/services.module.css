@@ -254,38 +254,8 @@
   flex-direction: column;
   justify-content: center;
   gap: var(--space-4);
-  --color-reveal-start: #ff0000;
   max-width: 30rem;
   padding-top: var(--space-2);
-}
-
-.revealWord {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.revealChar {
-  --reveal-tint: clamp(0, var(--reveal, 0) * 3, 1);
-  --reveal-deepen: clamp(0, (var(--reveal, 0) - 0.33) * 3, 1);
-  --reveal-settle: clamp(0, (var(--reveal, 0) - 0.66) * 3, 1);
-  color: color-mix(
-    in srgb,
-    color-mix(in srgb, var(--color-reveal-start), var(--color-brand) calc(var(--reveal-deepen) * 100%)),
-    var(--color-neutral-900) calc(var(--reveal-settle) * 100%)
-  );
-  opacity: var(--reveal-tint);
-}
-
-.srOnly {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  border: 0;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 .offerIntro h2 {

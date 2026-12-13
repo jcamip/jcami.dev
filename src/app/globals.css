@@ -97,14 +97,17 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Full-viewport scroll-snap for the home page only. [data-scroll-snap="home"]
-   is set on the hero section in page.tsx; :has() lets this stay scoped to
+/* Scroll-snap for the home page only. [data-scroll-snap="home"] is set on
+   the hero section in HomePageContent.tsx; :has() lets this stay scoped to
    that one route with no route-detection JS and no effect on the
    About/Services/Connect pages. scroll-snap-type belongs on the root
-   element to apply to the document/viewport scroll — each snapped section
-   (.hero, .project) carries its own scroll-snap-align. */
+   element to apply to the document/viewport scroll — the full-screen hero
+   and closing screen carry their own scroll-snap-align. "proximity" (not
+   "mandatory") so the free-flowing Project Wall between them scrolls
+   naturally: mandatory snapping pulled small wheel/trackpad scrolls back to
+   the nearest full-screen section. */
 html:has([data-scroll-snap="home"]) {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
 }
 
 img,

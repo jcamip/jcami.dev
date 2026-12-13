@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import Patronus, { createPatronusCast, describePatronus, type PatronusCast, type PatronusKind } from "./Patronus";
+import { useEffect, useRef, useState } from "react";
+import RevealText, { getRevealChars } from "./RevealText";
 import styles from "./AboutHero.module.css";
 
-type Phase = "idle" | "descend" | "grow" | "split" | "revealed";
+type Phase = "idle" | "appear" | "grow" | "split" | "revealed";
 
 
 const INTRO_PAUSE_MS = 200;
-const DESCEND_MS = 550;
+const APPEAR_MS = 350;
 const GROW_MS = 850;
 const SPLIT_MS = 650;
 const SPLASH_FALLBACK_MS = 4000;
@@ -19,6 +19,9 @@ const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve,
 
 
 const BIO_SETTLE_PX = 250;
+
+// How many of the last visible bio lines carry the red reveal fade.
+const REVEAL_LINES = 2;
 
 const bio = `Joane Camille has always moved between two worlds: one led by imagination, the other grounded in logic. Where they meet, scattered thoughts find structure, complex ideas become clear, and creativity takes tangible form.
 
@@ -41,21 +44,22 @@ const BIO_PARAGRAPHS = bio.trim().split(/\n{2,}/);
 
 const PALCANA_URL = "https://palcana.com";
 
-function renderBioParagraph(paragraph: string) {
+function renderBioParagraph(paragraph: string, reveal: boolean) {
+  const renderText = (text: string) => (reveal ? <RevealText text={text} /> : text);
   const [before, ...rest] = paragraph.split("PALCANA");
-  if (rest.length === 0) return paragraph;
+  if (rest.length === 0) return renderText(paragraph);
   return (
     <>
-      {before}
+      {renderText(before)}
       <a
         href={PALCANA_URL}
         target="_blank"
         rel="noopener noreferrer"
         className={styles.bioLink}
       >
-        PALCANA
+        {renderText("PALCANA")}
       </a>
-      {rest.join("PALCANA")}
+      {renderText(rest.join("PALCANA"))}
     </>
   );
 }
@@ -68,19 +72,6 @@ export default function AboutHero() {
   const bioViewportRef = useRef<HTMLDivElement>(null);
   const bioInnerRef = useRef<HTMLDivElement>(null);
   const [scrollRange, setScrollRange] = useState(0);
-  const [patronus, setPatronus] = useState<PatronusCast | null>(null);
-  const lastPatronusRef = useRef<PatronusKind | undefined>(undefined);
-  const [announcement, setAnnouncement] = useState("");
-
-  const castPatronus = () => {
-    const cast = createPatronusCast(lastPatronusRef.current);
-    lastPatronusRef.current = cast.kind;
-    setPatronus(cast);
-    setAnnouncement(`Expecto Patronum! ${describePatronus(cast.kind)} appears.`);
-  };
-
-  const clearPatronus = useCallback(() => setPatronus(null), []);
-
   useEffect(() => {
     aliveRef.current = true;
     return () => {
@@ -160,6 +151,96 @@ export default function AboutHero() {
   }, [scrollRange]);
 
   useEffect(() => {
+    const inner = bioInnerRef.current;
+    if (!inner) return;
+    const chars = getRevealChars(inner);
+    if (!chars.length) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      chars.forEach((char) => char.style.setProperty("--reveal", "1"));
+      return;
+    }
+
+    // Text lines of the bio, as offsets from the top of .bioInner, and each
+    // character's place in reading order measured in lines (line index plus
+    // how far along its line it sits). Measured once (and on resize) so
+    // scrolling only needs .bioInner's own position.
+    let lineTops: number[] = [];
+    let charLines: number[] = [];
+    const measure = () => {
+      const innerTop = inner.getBoundingClientRect().top;
+      const charTops = chars.map((char) => char.getBoundingClientRect().top - innerTop);
+      lineTops = [];
+      const lineStarts: number[] = [];
+      charTops.forEach((top, index) => {
+        if (!lineTops.length || top > lineTops[lineTops.length - 1] + 1) {
+          lineTops.push(top);
+          lineStarts.push(index);
+        }
+      });
+      charLines = [];
+      lineStarts.forEach((start, line) => {
+        const end = lineStarts[line + 1] ?? chars.length;
+        for (let index = start; index < end; index++) {
+          charLines.push(line + (index - start) / (end - start));
+        }
+      });
+    };
+
+    // One sweep across the whole bio: everything above the bottom edge of
+    // the screen is shown, and the last REVEAL_LINES lines still on screen
+    // carry the red fade-in, so it is clear there is more below. Past the
+    // last line the front keeps advancing, so the final lines settle too.
+    const render = () => {
+      if (!lineTops.length) return;
+      const edge = window.innerHeight - inner.getBoundingClientRect().top;
+      const lastLine = lineTops.length - 1;
+      const lastSpan = lastLine > 0 ? lineTops[lastLine] - lineTops[lastLine - 1] : 1;
+      let front = 0;
+      for (let line = 0; line <= lastLine && lineTops[line] <= edge; line++) {
+        const span = line < lastLine ? lineTops[line + 1] - lineTops[line] : lastSpan;
+        const progress = (edge - lineTops[line]) / span;
+        front = line + (line < lastLine ? Math.min(1, progress) : progress);
+      }
+      chars.forEach((char, index) => {
+        const reveal = Math.min(1, Math.max(0, (front - charLines[index]) / REVEAL_LINES));
+        char.style.setProperty("--reveal", reveal.toFixed(3));
+      });
+    };
+
+    // The bio's own transform eases toward the scroll position (see the
+    // effect above), so this keeps rendering until it stops moving.
+    let frame = 0;
+    let lastTop = Number.NaN;
+    const update = () => {
+      frame = 0;
+      render();
+      const top = inner.getBoundingClientRect().top;
+      if (Math.abs(top - lastTop) > 0.1 || Number.isNaN(lastTop)) frame = requestAnimationFrame(update);
+      lastTop = top;
+    };
+    const requestUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      measure();
+      requestUpdate();
+    };
+
+    measure();
+    update();
+    // Line breaks shift once the web fonts swap in.
+    void document.fonts.ready.then(onResize);
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Reduced motion: leave `phase` at "idle" and never advance it — the
     // settled layout is what AboutHero.module.css renders outside its
@@ -178,8 +259,8 @@ export default function AboutHero() {
       if (!aliveRef.current) return;
       await wait(INTRO_PAUSE_MS);
       if (!aliveRef.current) return;
-      setPhase("descend");
-      await wait(DESCEND_MS);
+      setPhase("appear");
+      await wait(APPEAR_MS);
       if (!aliveRef.current) return;
       setPhase("grow");
       await wait(GROW_MS);
@@ -209,7 +290,7 @@ export default function AboutHero() {
           <div className={styles.bioInner} ref={bioInnerRef}>
             {BIO_PARAGRAPHS.map((paragraph, index) => (
               <p key={index} className={styles.bioParagraph}>
-                {renderBioParagraph(paragraph)}
+                {renderBioParagraph(paragraph, true)}
               </p>
             ))}
           </div>
@@ -234,15 +315,7 @@ export default function AboutHero() {
             Joane Camille
           </Link>
       
-          <button
-            type="button"
-            className={styles.markTrigger}
-            onClick={castPatronus}
-            aria-label="Cast your patronus"
-          >
-            <span className={styles.castHint} aria-hidden="true">
-              CAST YOUR PATRONUS
-            </span>
+          <span className={styles.markWrap} aria-hidden="true">
             <Image
               src="/images/kami.png"
               alt=""
@@ -250,17 +323,12 @@ export default function AboutHero() {
               height={56}
               className={styles.mark}
             />
-          </button>
+          </span>
         </h1>
         <p className={styles.description}>
           WHERE CODE MEETS CREATIVITY
           <br />
           BASED IN DUBAI, WORKING WORLDWIDE
-        </p>
-
-        {patronus && <Patronus key={patronus.key} cast={patronus} onDone={clearPatronus} />}
-        <p className="visuallyHidden" aria-live="polite">
-          {announcement}
         </p>
       </section>
 
@@ -275,7 +343,7 @@ export default function AboutHero() {
       <div className={styles.bioMobile}>
         {BIO_PARAGRAPHS.map((paragraph, index) => (
           <p key={index} className={styles.bioParagraph}>
-            {renderBioParagraph(paragraph)}
+            {renderBioParagraph(paragraph, false)}
           </p>
         ))}
       </div>
