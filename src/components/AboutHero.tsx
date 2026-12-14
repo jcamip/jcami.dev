@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import RevealText, { getRevealChars } from "./RevealText";
+import { SPLASH_DONE_EVENT, splashState } from "./Splashscreen";
 import styles from "./AboutHero.module.css";
 
 type Phase = "idle" | "appear" | "grow" | "split" | "revealed";
@@ -248,11 +249,15 @@ export default function AboutHero() {
     // left to orchestrate.
     if (reduceMotion) return;
 
+    // The splash curtain only plays on the home page, so usually there's
+    // nothing to wait for; only hold the intro while it's actually covering.
     let settle = () => {};
-    const splashDone = new Promise<void>((resolve) => {
-      settle = resolve;
-      window.addEventListener("jcami:splashdone", settle, { once: true });
-    });
+    const splashDone = splashState.covering
+      ? new Promise<void>((resolve) => {
+          settle = resolve;
+          window.addEventListener(SPLASH_DONE_EVENT, settle, { once: true });
+        })
+      : Promise.resolve();
 
     const run = async () => {
       await Promise.race([splashDone, wait(SPLASH_FALLBACK_MS)]);
@@ -273,7 +278,7 @@ export default function AboutHero() {
 
     run();
     return () => {
-      window.removeEventListener("jcami:splashdone", settle);
+      window.removeEventListener(SPLASH_DONE_EVENT, settle);
     };
   }, []);
 

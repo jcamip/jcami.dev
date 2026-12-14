@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { JCAMI_PIECES } from "./jcamiPaths";
 import styles from "./Splashscreen.module.css";
 
 const VIEW_W = 1544;
 const VIEW_H = 1019;
 
-// Fired once the curtain has fully receded — on the initial load and again
-// on every internal navigation, since the curtain replays every time.
+// Fired once the curtain has fully receded — on a load of the home page and
+// again on every internal navigation to it.
 // `splashState.covering` is live for the whole time in between (set true
 // synchronously before the curtain rises, false right when this fires), so
 // a consumer like TypingHeading.tsx can tell "is the curtain up right now"
@@ -17,6 +17,9 @@ const VIEW_H = 1019;
 // very first cycle and never gate anything again.
 export const SPLASH_DONE_EVENT = "jcami:splashdone";
 export const splashState = { covering: false };
+
+// The curtain only plays for the home page; every other route loads plainly.
+const HOME_PATH = "/";
 
 const ENTER_MS = 420; // curtain rising, bottom -> covering (matches the CSS transition below)
 const REVEAL_START_MS = 130; // beat after the curtain covers, before the first stroke starts
@@ -58,8 +61,9 @@ const drawDuration = (piece: { subpaths: { length: number }[]; scale: number }, 
 };
 
 /**
- * Full-viewport page-transition curtain. Plays once on the initial load and
- * again on every internal navigation (intercepted below): the white
+ * Full-viewport page-transition curtain for the home page. Plays when the
+ * site is first loaded on "/" and again on every internal navigation to
+ * "/" (intercepted below): the white
  * background rises to cover the screen, the jcami mark draws itself piece
  * by piece — traced like a pen stroke, then filled solid — in the middle,
  * then the curtain recedes to reveal the destination page, which has
@@ -75,9 +79,14 @@ const totalRevealMs = (fast: boolean) =>
 
 export default function Splashscreen() {
   const router = useRouter();
-  // Starts covering so the server-rendered HTML paints as a plain white
-  // screen — otherwise the page underneath flashes before hydration.
-  const [covering, setCovering] = useState(true);
+  const pathname = usePathname();
+  // Only the route the site was first loaded on matters for the initial
+  // play; later navigations go through the click handler below.
+  const initialIsHomeRef = useRef(pathname === HOME_PATH);
+  // On the home page it starts covering so the server-rendered HTML paints
+  // as a plain white screen — otherwise the page underneath flashes before
+  // hydration. Any other page renders uncovered.
+  const [covering, setCovering] = useState(pathname === HOME_PATH);
   const [drawnCount, setDrawnCount] = useState(0);
   const [percent, setPercent] = useState(0);
   // Whether this run is the sped-up variant — decided once per playSplash
@@ -163,8 +172,10 @@ export default function Splashscreen() {
     runningRef.current = false;
   };
 
-  // Initial page load: same sequence, no navigation to perform.
+  // Initial load of the home page: same sequence, no navigation to perform.
   useEffect(() => {
+    if (!initialIsHomeRef.current) return;
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) {
       // Curtain was server-rendered covering; drop it without animating.
@@ -204,6 +215,7 @@ export default function Splashscreen() {
 
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
+      if (url.pathname !== HOME_PATH) return;
       // Same page (including same-page hash links): let it behave natively.
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
